@@ -1,0 +1,1013 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+  <title>KinoGood — Мировой Кинопортал</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              red: '#E50914',
+              gold: '#F5C518',
+              darkBg: '#090A0F',
+              cardDark: '#12141D',
+              lightBg: '#F3F4F6',
+              cardLight: '#FFFFFF'
+            }
+          },
+          fontFamily: { sans: ['Montserrat', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { background: #090A0F; color: #f3f4f6; }
+    body { font-family: 'Montserrat', sans-serif; transition: background-color .3s ease, color .3s ease; }
+
+    .marquee-container { overflow: hidden; white-space: nowrap; position: relative; width: 100%; }
+    .marquee-content { display: inline-flex; gap: 1.25rem; animation: marquee 30s linear infinite; will-change: transform; }
+    .marquee-container:hover .marquee-content { animation-play-state: paused; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,.2); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #E50914; border-radius: 4px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .glass-effect { background: rgba(9,10,15,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    html:not(.dark) .glass-effect { background: rgba(243,244,246,.92); }
+
+    /* ===== NAV ACTIVE EFFECT ===== */
+    .nav-btn { position: relative; transition: all .3s cubic-bezier(.4,0,.2,1); border: 1px solid transparent; }
+    .nav-btn.active {
+      color: #F5C518 !important;
+      background: rgba(245,197,24,.14) !important;
+      box-shadow: 0 0 18px rgba(245,197,24,.35);
+      border: 1px solid rgba(245,197,24,.5);
+      transform: translateY(-1px);
+    }
+    .nav-btn.active::after {
+      content: ''; position: absolute; bottom: -9px; left: 15%; width: 70%; height: 3px;
+      background: #F5C518; border-radius: 9999px; box-shadow: 0 0 10px #F5C518;
+      animation: underlineIn .35s ease;
+    }
+    @keyframes underlineIn { from { width: 0; left: 50%; opacity: 0; } to { width: 70%; left: 15%; opacity: 1; } }
+
+    .m-nav-btn { transition: all .25s ease; border: 1px solid transparent; white-space: nowrap; }
+    .m-nav-btn.active {
+      color: #F5C518 !important; background: rgba(245,197,24,.14);
+      border-color: rgba(245,197,24,.5); box-shadow: 0 0 12px rgba(245,197,24,.3);
+    }
+
+    /* Tab content animation */
+    .tab-anim { animation: tabIn .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes tabIn { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+
+    /* Genre chips */
+    .chip { transition: all .25s ease; border: 1px solid #374151; background: #111827; color: #D1D5DB; }
+    .chip:hover { border-color: #F5C518; color: #F5C518; }
+    .chip.active { background: #F5C518; color: #000; border-color: #F5C518; box-shadow: 0 0 14px rgba(245,197,24,.45); font-weight: 800; }
+
+    .seat { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; transition: all .2s ease-in-out; }
+    .seat.available { background-color: #374151; color: #D1D5DB; }
+    .seat.available:hover { background-color: #E50914; color: #fff; transform: scale(1.1); }
+    .seat.selected { background-color: #E50914; color: #fff; box-shadow: 0 0 14px rgba(229,9,20,.8); }
+    .seat.occupied { background-color: #111827; color: #4B5563; cursor: not-allowed; opacity: .4; }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-40 w-full glass-effect border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <div class="flex items-center gap-8">
+          <a href="#" onclick="switchTab('all'); return false;" class="flex items-center gap-0.5 group">
+            <span class="text-3xl font-black tracking-tight">Kino</span>
+            <span class="text-4xl font-black text-brand-red group-hover:scale-110 transition-transform drop-shadow-[0_0_10px_rgba(229,9,20,0.6)]">G</span>
+            <span class="text-3xl font-black tracking-tight">ood</span>
+          </a>
+
+          <nav class="hidden md:flex space-x-1 lg:space-x-2" id="desktopNav">
+            <button data-tab="all" onclick="switchTab('all')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-house mr-1.5"></i>Главная</button>
+            <button data-tab="movie" onclick="switchTab('movie')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-film mr-1.5"></i>Фильмы</button>
+            <button data-tab="series" onclick="switchTab('series')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-tv mr-1.5"></i>Сериалы</button>
+            <button data-tab="anime" onclick="switchTab('anime')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-dragon mr-1.5"></i>Аниме</button>
+            <button data-tab="top" onclick="switchTab('top')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-trophy mr-1.5"></i>Топ</button>
+            <button data-tab="tickets" onclick="switchTab('tickets')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold text-gray-300 hover:text-brand-gold"><i class="fa-solid fa-ticket mr-1.5"></i>Билеты</button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative w-36 sm:w-56 lg:w-64">
+            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Фильм, актер, жанр..." class="w-full bg-gray-900 text-sm rounded-full pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-gold text-gray-100 placeholder-gray-500 border border-gray-700">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-sm"></i>
+          </div>
+
+          <button onclick="openAdmin()" title="Админ" class="p-2.5 rounded-full bg-gray-800 hover:bg-gray-700 text-brand-gold transition">
+            <i class="fa-solid fa-user-shield text-lg"></i>
+          </button>
+
+          <button onclick="openModal('settingsModal')" class="p-2.5 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-200 transition">
+            <i class="fa-solid fa-gear text-lg"></i>
+          </button>
+
+          <button id="authBtn" onclick="openModal('authModal')" class="flex items-center gap-2 bg-brand-red hover:bg-red-700 text-white font-semibold px-5 py-2.5 rounded-full text-sm transition shadow-lg shadow-brand-red/30">
+            <i class="fa-regular fa-user"></i>
+            <span class="hidden sm:inline">Войти</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden flex gap-2 overflow-x-auto no-scrollbar px-3 py-3 border-t border-gray-800 bg-gray-950/90" id="mobileNav">
+      <button data-tab="all" onclick="switchTab('all')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Главная</button>
+      <button data-tab="movie" onclick="switchTab('movie')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Фильмы</button>
+      <button data-tab="series" onclick="switchTab('series')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Сериалы</button>
+      <button data-tab="anime" onclick="switchTab('anime')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Аниме</button>
+      <button data-tab="top" onclick="switchTab('top')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Топ</button>
+      <button data-tab="tickets" onclick="switchTab('tickets')" class="m-nav-btn text-xs font-bold px-3 py-2 rounded-lg text-gray-400">Билеты</button>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <section id="marqueeSection">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2.5">
+          <span class="w-2.5 h-7 bg-brand-red rounded-full"></span>
+          Скоро в кинотеатрах
+        </h2>
+        <span class="text-xs font-bold text-brand-gold uppercase tracking-wider bg-brand-gold/10 px-3 py-1 rounded-full border border-brand-gold/20">Премьеры</span>
+      </div>
+      <div class="marquee-container py-2">
+        <div class="marquee-content" id="upcomingSlider"></div>
+      </div>
+    </section>
+
+    <section id="catalogSection">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2.5" id="categoryTitle"></h2>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-400 font-semibold">Сортировка:</span>
+          <select id="sortSelect" onchange="applyFilterAndSearch()" class="bg-gray-800 text-xs font-bold rounded-xl px-3 py-2 border border-gray-700 focus:outline-none focus:ring-1 focus:ring-brand-gold text-gray-200">
+            <option value="rating">По рейтингу</option>
+            <option value="year">По году</option>
+            <option value="title">По названию</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Genre chips -->
+      <div id="genreChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-4"></div>
+
+      <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6"></div>
+
+      <div id="noResults" class="hidden text-center py-20">
+        <i class="fa-solid fa-film text-6xl text-gray-600 mb-4"></i>
+        <p class="text-lg text-gray-400 font-semibold">По вашему запросу ничего не найдено</p>
+      </div>
+    </section>
+
+    <section id="ticketsSection" class="hidden space-y-8">
+      <div class="bg-brand-cardDark p-6 sm:p-8 rounded-3xl border border-gray-800 shadow-2xl">
+        <h2 class="text-2xl sm:text-3xl font-black mb-6 flex items-center gap-3 text-brand-gold">
+          <i class="fa-solid fa-ticket"></i> Онлайн-бронирование билетов
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">1. Выберите фильм</label>
+            <select id="ticketMovieSelect" onchange="updateBookingData()" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-gold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">2. Дата (с 31 октября)</label>
+            <div id="dateSelector" class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">3. Время сеанса</label>
+            <div id="timeSelector" class="flex gap-2 flex-wrap"></div>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-800 pt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 flex flex-col items-center">
+            <div class="w-full max-w-md bg-gradient-to-r from-transparent via-brand-gold/50 to-transparent h-2.5 rounded-full mb-3 shadow-lg shadow-brand-gold/30"></div>
+            <p class="text-xs text-gray-400 uppercase font-extrabold tracking-widest mb-8">Экран кинозала</p>
+            <div id="seatMap" class="grid grid-cols-8 gap-3 mb-6"></div>
+            <div class="flex gap-6 text-xs font-semibold text-gray-400">
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-gray-700"></span> Свободно</div>
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-brand-red"></span> Выбрано</div>
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-gray-900 border border-gray-800"></span> Занято</div>
+            </div>
+          </div>
+
+          <div class="bg-gray-950 p-6 rounded-2xl border border-gray-800 flex flex-col justify-between shadow-inner">
+            <div class="space-y-4">
+              <h3 class="text-lg font-bold border-b border-gray-800 pb-3 text-white">Детали брони</h3>
+              <div class="text-xs space-y-2.5 text-gray-300 font-medium">
+                <p class="flex justify-between gap-3"><span class="text-gray-500">Фильм:</span> <span id="summaryMovie" class="font-bold text-white text-right">-</span></p>
+                <p class="flex justify-between"><span class="text-gray-500">Дата:</span> <span id="summaryDate" class="font-bold text-white">-</span></p>
+                <p class="flex justify-between"><span class="text-gray-500">Время:</span> <span id="summaryTime" class="font-bold text-white">-</span></p>
+                <p class="flex justify-between"><span class="text-gray-500">Места:</span> <span id="summarySeats" class="font-bold text-brand-gold">-</span></p>
+                <p class="flex justify-between"><span class="text-gray-500">Цена билета:</span> <span class="font-bold text-white">2 500 ₸</span></p>
+              </div>
+              <div class="border-t border-gray-800 pt-4 flex justify-between items-center">
+                <span class="text-sm font-bold text-gray-300">Итого:</span>
+                <span id="summaryTotal" class="text-2xl font-black text-brand-red">0 ₸</span>
+              </div>
+            </div>
+            <button onclick="proceedToCheckout()" id="checkoutBtn" disabled class="w-full mt-6 bg-brand-gold hover:bg-yellow-500 disabled:opacity-40 disabled:hover:bg-brand-gold text-black font-extrabold py-4 rounded-xl transition shadow-lg shadow-brand-gold/20">
+              Перейти к оплате
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-20 bg-gray-950 border-t border-gray-800 py-10">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-4">
+      <div class="flex justify-center items-center gap-0.5">
+        <span class="text-2xl font-black text-white">Kino</span>
+        <span class="text-3xl font-black text-brand-red">G</span>
+        <span class="text-2xl font-black text-white">ood</span>
+      </div>
+      <p class="text-xs text-gray-500 max-w-md mx-auto leading-relaxed">
+        Онлайн-кинопортал и сервис бронирования билетов KinoGood. Лучшие мировые новинки, фильмы, сериалы и аниме.
+      </p>
+      <p class="text-xs text-gray-600 pt-2">&copy; 2026 KinoGood. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- Detail modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-brand-cardDark rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl relative my-8 border border-gray-800">
+      <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-brand-red transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="detailContent" class="flex flex-col md:flex-row"></div>
+    </div>
+  </div>
+
+  <!-- Trailer modal -->
+  <div id="trailerModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-4xl aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800">
+      <button onclick="closeTrailer()" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-brand-red text-white flex items-center justify-center hover:scale-110 transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div id="trailerIframeContainer" class="w-full h-full"></div>
+    </div>
+  </div>
+
+  <!-- Payment modal -->
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-brand-cardDark p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl border border-gray-800">
+      <button onclick="closeModal('paymentModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h3 class="text-xl font-black mb-4 flex items-center gap-2 text-white"><i class="fa-solid fa-credit-card text-brand-gold"></i> Оплата билетов</h3>
+      <p class="mb-4 text-xs font-bold text-brand-gold bg-brand-gold/10 border border-brand-gold/30 rounded-xl px-3 py-2">ДЕМО-РЕЖИМ: нақты төлем жоқ. Карта деректерін енгізбеңіз, ештеңе жіберілмейді де, сақталмайды да.</p>
+
+      <div id="paymentFormContainer">
+        <form onsubmit="handlePayment(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-400 mb-1">Номер банковской карты</label>
+            <input type="text" id="cardNumber" maxlength="19" required placeholder="4400 0000 0000 0000" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold font-mono">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-400 mb-1">Срок действия</label>
+              <input type="text" maxlength="5" required placeholder="12/28" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold font-mono text-center">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-400 mb-1">CVC / CVV</label>
+              <input type="password" maxlength="3" required placeholder="•••" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold font-mono text-center">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 mb-1">Имя владельца карты</label>
+            <input type="text" required placeholder="KAZAKHSTAN CITIZEN" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white uppercase focus:outline-none focus:border-brand-gold font-mono">
+          </div>
+          <div class="pt-2">
+            <button type="submit" class="w-full bg-brand-red hover:bg-red-700 text-white font-extrabold py-4 rounded-xl text-sm transition shadow-lg shadow-brand-red/30 flex justify-center items-center gap-2">
+              <i class="fa-solid fa-lock"></i> Оплатить <span id="payAmountBtn">0 ₸</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="paymentSuccessContainer" class="hidden text-center py-6 space-y-4">
+        <div class="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto text-3xl"><i class="fa-solid fa-check"></i></div>
+        <h4 class="text-2xl font-black text-white">Оплата успешна!</h4>
+        <p class="text-xs text-gray-300 leading-relaxed" id="ticketSuccessDetails"></p>
+        <div class="p-3.5 bg-gray-900 rounded-xl border border-gray-800 text-xs text-brand-gold font-mono font-bold" id="ticketCode"></div>
+        <button onclick="closeModal('paymentModal'); switchTab('all');" class="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-lg">Вернуться на главную</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-brand-cardDark p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl border border-gray-800">
+      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <div class="flex border-b border-gray-700 mb-6">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-center font-extrabold text-brand-red border-b-2 border-brand-red">Войти</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 pb-3 text-center font-extrabold text-gray-400 hover:text-white">Регистрация</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleAuth(event, 'login')" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-400 mb-1">Email адрес</label>
+          <input type="email" required placeholder="user@domain.com" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-red">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-400 mb-1">Пароль</label>
+          <input type="password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-red">
+        </div>
+        <button type="submit" class="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-lg shadow-brand-red/30">Войти в профиль</button>
+      </form>
+
+      <form id="registerForm" onsubmit="handleAuth(event, 'register')" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-bold text-gray-400 mb-1">Email адрес</label>
+          <input type="email" required placeholder="user@domain.com" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-red">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-400 mb-1">Придумайте пароль</label>
+          <input type="password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-red">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-400 mb-1">Повторите пароль</label>
+          <input type="password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-red">
+        </div>
+        <button type="submit" class="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-lg shadow-brand-red/30">Зарегистрироваться</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-start justify-center p-4 overflow-y-auto">
+    <div class="bg-brand-cardDark p-6 rounded-3xl max-w-md w-full relative border border-gray-800 text-gray-100 my-8">
+      <button onclick="closeModal('adminModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h3 class="text-xl font-black mb-4 text-white">Админ панель</h3>
+
+      <form id="adminLogin" onsubmit="adminSignIn(event)" class="space-y-3">
+        <input type="password" id="adminPass" required placeholder="Админ паролі" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold">
+        <p id="adminError" class="hidden text-xs font-bold text-brand-red">Пароль қате</p>
+        <button type="submit" class="w-full bg-brand-red text-white font-bold py-3 rounded-xl text-sm">Кіру</button>
+      </form>
+
+      <div id="adminPanel" class="hidden space-y-4">
+        <p class="text-xs text-brand-gold">Өзгерістер тек осы браузерде сақталады.</p>
+        <form onsubmit="adminAdd(event)" class="space-y-3">
+          <input id="aTitle" required placeholder="Атауы" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold">
+          <select id="aCategory" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold"><option value="movie">Фильм</option><option value="series">Сериал</option><option value="anime">Аниме</option></select>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="aYear" type="number" min="1900" max="2100" required placeholder="Жылы" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold">
+            <input id="aRating" type="number" min="0" max="5" step="0.1" required placeholder="Рейтинг 0-5" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold">
+          </div>
+          <input id="aGenre" required placeholder="Жанр (Драма, Боевик)" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold">
+          <textarea id="aDesc" rows="3" placeholder="Сипаттама" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-gold"></textarea>
+          <button type="submit" class="w-full bg-brand-gold text-black font-extrabold py-3 rounded-xl text-sm">Қосу</button>
+        </form>
+        <div id="adminList" class="max-h-60 overflow-y-auto divide-y divide-gray-800"></div>
+        <button onclick="adminSignOut()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl text-sm">Шығу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-brand-cardDark p-6 sm:p-8 rounded-3xl max-w-md w-full relative shadow-2xl border border-gray-800 text-gray-100">
+      <button onclick="closeModal('settingsModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <h3 class="text-xl font-black mb-6 flex items-center gap-2 text-white"><i class="fa-solid fa-sliders text-brand-red"></i> Настройки сайта</h3>
+      <div class="space-y-6">
+        <div>
+          <label class="block text-sm font-bold text-gray-300 mb-3">Тема оформления</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="setTheme('dark')" id="themeDarkBtn" class="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-brand-red bg-gray-900 font-bold text-sm text-white"><i class="fa-solid fa-moon"></i> Тёмная</button>
+            <button onclick="setTheme('light')" id="themeLightBtn" class="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-gray-700 bg-gray-800 font-bold text-sm text-gray-300"><i class="fa-solid fa-sun"></i> Светлая</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       ПОСТЕРЫ: настоящие постеры подгружаются из Wikipedia
+       по названию статьи (поле wiki). Если не нашлось —
+       показывается красивая заглушка с названием.
+       ========================================================= */
+    const posterCache = (() => {
+      try { return JSON.parse(localStorage.getItem('kg_posters_v2') || '{}'); } catch (e) { return {}; }
+    })();
+    function savePosterCache() {
+      try { localStorage.setItem('kg_posters_v2', JSON.stringify(posterCache)); } catch (e) {}
+    }
+
+    function placeholder(title) {
+      const t = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f2e"/><stop offset="1" stop-color="#3a0a10"/></linearGradient></defs>
+        <rect width="400" height="600" fill="url(#g)"/>
+        <text x="200" y="280" text-anchor="middle" font-family="Arial" font-size="60" fill="#F5C518">&#127916;</text>
+        <text x="200" y="350" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="24" fill="#ffffff">${t.length > 22 ? t.slice(0, 22) + '…' : t}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function posterSrc(item) {
+      return posterCache[item.wiki] || placeholder(item.title);
+    }
+
+    function imgTag(item, cls) {
+      return `<img data-key="${item.wiki}" src="${posterSrc(item)}" loading="lazy" alt="${item.title}"
+        onerror="this.onerror=null;this.src='${placeholder(item.title).replace(/'/g, '%27')}';" class="${cls}">`;
+    }
+
+    async function fetchPoster(item) {
+      if (posterCache[item.wiki]) return;
+      try {
+        const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(item.wiki.replace(/ /g, '_'));
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        let src = data.thumbnail && data.thumbnail.source;
+        if (!src) return;
+        src = src.replace(/\/\d+px-/, '/500px-');
+        posterCache[item.wiki] = src;
+        document.querySelectorAll('img[data-key]').forEach(img => {
+          if (img.dataset.key === item.wiki) img.src = src;
+        });
+      } catch (e) { /* оставляем заглушку */ }
+    }
+
+    async function loadAllPosters() {
+      const all = [...upcomingMovies, ...moviesData];
+      const queue = all.slice();
+      const workers = Array.from({ length: 6 }, async () => {
+        while (queue.length) { await fetchPoster(queue.shift()); }
+      });
+      await Promise.all(workers);
+      savePosterCache();
+    }
+
+    /* ======================== ДАННЫЕ ======================== */
+    const upcomingMovies = [
+      { title: "Дюна: Часть третья", wiki: "Dune: Part Three", year: "2026", genre: "Фантастика" },
+      { title: "Аватар: Огонь и пепел", wiki: "Avatar: Fire and Ash", year: "2025", genre: "Приключения" },
+      { title: "Бэтмен: Часть 2", wiki: "The Batman Part II", year: "2027", genre: "Боевик" },
+      { title: "Мстители: Судный день", wiki: "Avengers: Doomsday", year: "2026", genre: "Экшен" },
+      { title: "Человек-паук: Новый день", wiki: "Spider-Man: Brand New Day", year: "2026", genre: "Комикс" },
+      { title: "Одиссея", wiki: "The Odyssey (film)", year: "2026", genre: "Эпик" }
+    ];
+
+    // [id, title, originalTitle, category, rating, year, country, duration, genre, director, actors, wiki, desc, trailerEmbed]
+    const rawData = [
+      /* ---------- ФИЛЬМЫ ---------- */
+      [1,"Оппенгеймер","Oppenheimer","movie",4.9,2023,"США","180 мин","Биография, Драма","Кристофер Нолан","Киллиан Мёрфи, Эмили Блант, Мэтт Дэймон","Oppenheimer (film)","Американдық физик Роберт Оппенгеймердің ядролық қаруды жасаған «Манхэттен жобасына» жетекшілік ету тарихы.","https://www.youtube.com/embed/uYPbbksJxIg"],
+      [2,"Дюна: Часть вторая","Dune: Part Two","movie",4.9,2024,"США","166 мин","Фантастика, Приключения, Боевик","Дени Вильнёв","Тимоти Шаламе, Зендея, Ребекка Фергюсон","Dune: Part Two","Пол Атрейдес фримендермен бірігіп, отбасын жойғандардан кек алу үшін күреседі.","https://www.youtube.com/embed/Way9Dexny3w"],
+      [3,"Тёмный рыцарь","The Dark Knight","movie",5.0,2008,"США","152 мин","Боевик, Криминал, Триллер","Кристофер Нолан","Кристиан Бейл, Хит Леджер, Аарон Экхарт","The Dark Knight","Бэтмен Готэмдегі қылмыспен күресті жаңа деңгейге көтереді, бірақ қалада Джокер пайда болады.","https://www.youtube.com/embed/EXeTwQWrcwY"],
+      [4,"Человек-паук: Через вселенные","Spider-Man: Into the Spider-Verse","movie",4.9,2018,"США","117 мин","Анимация, Боевик, Приключения","Боб Персичетти","Шамейк Мур, Джейк Джонсон, Хейли Стайнфелд","Spider-Man: Into the Spider-Verse","Нью-Йорктік жасөспірім Майлз Моралес өзге әлемнен келген Адам-өрмекшілермен бірігіп, әлемді құтқарады.","https://www.youtube.com/embed/g4Hbz2jLxvQ"],
+      [5,"Интерстеллар","Interstellar","movie",5.0,2014,"США","169 мин","Фантастика, Драма","Кристофер Нолан","Мэттью Макконахи, Энн Хэтэуэй, Джессика Честейн","Interstellar (film)","Жердегі дағдарыс кезінде зерттеушілер адамзатқа жаңа үй іздеп, құрт тесігі арқылы ұшады.","https://www.youtube.com/embed/zSWdZVtXT7E"],
+      [6,"Начало","Inception","movie",4.9,2010,"США","148 мин","Фантастика, Боевик, Триллер","Кристофер Нолан","Леонардо ДиКаприо, Джозеф Гордон-Левитт, Тому Харди","Inception","Арманшы ұры адамдардың түсіне еніп, санасына жаңа идея орналастыруға тырысады.","https://www.youtube.com/embed/YoHD9XEInc0"],
+      [7,"Матрица","The Matrix","movie",4.8,1999,"США","136 мин","Фантастика, Боевик","Вачовски","Киану Ривз, Лоренс Фишберн, Кэрри-Энн Мосс","The Matrix","Хакер Нео айналасындағы әлемнің жасанды екенін біліп, машиналарға қарсы күреске қосылады.","https://www.youtube.com/embed/vKQi3bBA1y8"],
+      [8,"Гладиатор","Gladiator","movie",4.8,2000,"США","155 мин","Боевик, Драма, Приключения","Ридли Скотт","Рассел Кроу, Хоакин Феникс","Gladiator (2000 film)","Сатқындыққа ұшыраған рим қолбасшысы гладиатор болып, императордан кек алуға ант етеді.","https://www.youtube.com/embed/owK1qxDselE"],
+      [9,"Джон Уик","John Wick","movie",4.6,2014,"США","101 мин","Боевик, Триллер","Чад Стахелски","Киану Ривз, Уиллем Дефо, Майкл Нюквист","John Wick (film)","Зейнеткердегі киллер өзінің иті мен көлігін тартып алғандардан аяусыз кек алады.","https://www.youtube.com/embed/C0BMx-qxsP4"],
+      [10,"Безумный Макс: Дорога ярости","Mad Max: Fury Road","movie",4.7,2015,"Австралия","120 мин","Боевик, Фантастика, Приключения","Джордж Миллер","Том Харди, Шарлиз Терон","Mad Max: Fury Road","Постапокалипсистік шөлде Макс пен Фуриоса тираннан қашып, бостандыққа ұмтылады.","https://www.youtube.com/embed/hEJnMQG9ev8"],
+      [11,"Джокер","Joker","movie",4.7,2019,"США","122 мин","Драма, Криминал, Триллер","Тодд Филлипс","Хоакин Феникс, Роберт Де Ниро","Joker (2019 film)","Қоғам шеттеткен комедиант Артур Флек біртіндеп Готэмнің ең қауіпті қылмыскеріне айналады.","https://www.youtube.com/embed/zAGVQLHvwOY"],
+      [12,"Мстители: Финал","Avengers: Endgame","movie",4.8,2019,"США","181 мин","Боевик, Фантастика, Приключения","Энтони и Джо Руссо","Роберт Дауни-мл., Крис Эванс, Скарлетт Йоханссон","Avengers: Endgame","Кек алушылар Таностың жойқын әрекетін қайтару үшін соңғы шайқасқа шығады.","https://www.youtube.com/embed/TcMBFSGVi1c"],
+      [13,"Титаник","Titanic","movie",4.8,1997,"США","194 мин","Драма, Мелодрама","Джеймс Кэмерон","Леонардо ДиКаприо, Кейт Уинслет","Titanic (1997 film)","Алып кемедегі әртүрлі әлеуметтік топтан шыққан екі жастың махаббаты мен апат тарихы.","https://www.youtube.com/embed/kVrqfYjkTdQ"],
+      [14,"Крёстный отец","The Godfather","movie",5.0,1972,"США","175 мин","Криминал, Драма","Фрэнсис Форд Коппола","Марлон Брандо, Аль Пачино, Джеймс Каан","The Godfather","Корлеоне мафиялық отбасының билігі қартайған әкеден кіші ұлы Майклға өтеді.","https://www.youtube.com/embed/sY1S34973zA"],
+      [15,"Бойцовский клуб","Fight Club","movie",4.8,1999,"США","139 мин","Драма, Триллер","Дэвид Финчер","Брэд Питт, Эдвард Нортон","Fight Club","Ұйқысыз қалған кеңсе қызметкері Тайлер Дёрденмен танысып, жерасты төбелес клубын ашады.","https://www.youtube.com/embed/qtRKdVHc-cE"],
+      [16,"Паразиты","Parasite","movie",4.8,2019,"Корея","132 мин","Триллер, Драма, Комедия","Пон Чжун-хо","Сон Кан-хо, Чхве У-щик","Parasite (2019 film)","Кедей отбасы бай отбасының үйіне бірте-бірте еніп, күтпеген оқиғаларға тап болады.","https://www.youtube.com/embed/5xH0HfJHsaY"],
+      [17,"Отель «Гранд Будапешт»","The Grand Budapest Hotel","movie",4.6,2014,"США","99 мин","Комедия, Приключения","Уэс Андерсон","Рэйф Файнс, Тони Револори","The Grand Budapest Hotel","Атақты қонақүйдің консьержі мен оның жас көмекшісінің сұлулық пен ұрлық аралас оқиғалары.","https://www.youtube.com/embed/1Fg5iWmQjwk"],
+      [18,"Один дома","Home Alone","movie",4.7,1990,"США","103 мин","Комедия","Крис Коламбус","Маколей Калкин, Джо Пеши","Home Alone","Үйде жалғыз қалған бала Кевин үйін ұрыларынан қорғау үшін қулық тұзақтар құрады.","https://www.youtube.com/embed/jEDaVHmw7r4"],
+      [19,"Прочь","Get Out","movie",4.5,2017,"США","104 мин","Ужасы, Триллер","Джордан Пил","Дэниел Калуя, Эллисон Уильямс","Get Out (film)","Жігіт құрбысының ата-анасына қонаққа барып, ол жердегі қорқынышты құпияны ашады.","https://www.youtube.com/embed/DzfpyUB60YY"],
+      [20,"Заклятие","The Conjuring","movie",4.5,2013,"США","112 мин","Ужасы, Мистика","Джеймс Ван","Вера Фармига, Патрик Уилсон","The Conjuring","Паранормальды зерттеушілер Уоррендер фермадағы жұмбақ күштермен қақтығысады.","https://www.youtube.com/embed/k10ETZ41q5o"],
+      [21,"Оно","It","movie",4.4,2017,"США","135 мин","Ужасы","Андрес Мускетти","Билл Скарсгард, Джейден Либерер","It (2017 film)","Дерри қаласының балалары балаларды аулайтын сұмдық клоун Пеннивайзбен бетпе-бет келеді.","https://www.youtube.com/embed/xKJmEC5ieOk"],
+      [22,"Семь","Se7en","movie",4.8,1995,"США","127 мин","Криминал, Триллер, Мистика","Дэвид Финчер","Брэд Питт, Морган Фриман","Seven (1995 film)","Екі детектив жеті өлімші күнәға сәйкес келетін сериялық кісі өлтірушіні іздейді.","https://www.youtube.com/embed/znmZoVkCjpI"],
+      [23,"Остров проклятых","Shutter Island","movie",4.7,2010,"США","138 мин","Триллер, Мистика","Мартин Скорсезе","Леонардо ДиКаприо, Марк Руффало","Shutter Island (film)","Маршал психиатриялық аралдағы жоғалған науқасты іздеп, өз санасының құпиясына тап болады.","https://www.youtube.com/embed/5iaYLCiq5RM"],
+      [24,"Топ Ган: Мэверик","Top Gun: Maverick","movie",4.7,2022,"США","131 мин","Боевик, Драма","Джозеф Косински","Том Круз, Майлз Теллер, Дженнифер Коннелли","Top Gun: Maverick","Мэверик жас ұшқыштарды қауіпті миссияға дайындап, өзінің өткенімен бетпе-бет келеді.","https://www.youtube.com/embed/qSqVVswa420"],
+      [25,"Аватар","Avatar","movie",4.7,2009,"США","162 мин","Фантастика, Приключения","Джеймс Кэмерон","Сэм Уортингтон, Зои Салдана, Сигурни Уивер","Avatar (2009 film)","Бұрынғы десантшы Пандора планетасында На'ви халқына қосылып, өз адамдарына қарсы шығады.","https://www.youtube.com/embed/5PSNL1qE6VY"],
+      [26,"Пираты Карибского моря: Проклятие «Чёрной жемчужины»","Pirates of the Caribbean: The Curse of the Black Pearl","movie",4.7,2003,"США","143 мин","Приключения, Фэнтези, Боевик","Гор Вербински","Джонни Депп, Орландо Блум, Кира Найтли","Pirates of the Caribbean: The Curse of the Black Pearl","Капитан Джек Воробей қарғыс атқан қарақшылардан Элизабетті құтқаруға тырысады.","https://www.youtube.com/embed/naQr0uTrH_s"],
+      [27,"Мальчишник в Вегасе","The Hangover","movie",4.4,2009,"США","100 мин","Комедия","Тодд Филлипс","Брэдли Купер, Эд Хелмс, Зак Галифианакис","The Hangover (film)","Бакалавр кешінен кейін достар кім екенін, күйеу жігіттің қайда екенін ұмытып қалады.","https://www.youtube.com/embed/tcdUhdOlz9M"],
+      [28,"Кунг-фу Панда","Kung Fu Panda","movie",4.6,2008,"США","92 мин","Анимация, Комедия, Боевик","Марк Осборн","Джек Блэк, Дастин Хоффман","Kung Fu Panda","Қарапайым панда По аңызға айналған Айдаһар жауынгері болып шығады.","https://www.youtube.com/embed/PXi3Mv6KMzY"],
+      [29,"Тайна Коко","Coco","movie",4.8,2017,"США","105 мин","Анимация, Приключения, Фэнтези","Ли Анкрич","Энтони Гонсалес, Гаэль Гарсия Берналь","Coco (2017 film)","Мигель музыкант болуды армандап, Өлілер әлеміне түсіп, отбасы құпиясын ашады.","https://www.youtube.com/embed/Rvr68u6k5sI"],
+      [30,"Миссия невыполнима: Последствия","Mission: Impossible – Fallout","movie",4.6,2018,"США","147 мин","Боевик, Триллер","Кристофер Маккуори","Том Круз, Генри Кавилл","Mission: Impossible – Fallout","Итан Хант жоспары бұзылғаннан кейін плутоний қаруының ұрлануын болдырмау үшін күреседі.","https://www.youtube.com/embed/wb49-oV0F78"],
+
+      /* ---------- СЕРИАЛЫ ---------- */
+      [31,"Во все тяжкие","Breaking Bad","series",5.0,2008,"США","5 сезон","Драма, Криминал","Винс Гиллиган","Брайан Крэнстон, Аарон Пол","Breaking Bad","Химия мұғалімі Уолтер Уайт ауыр дертке шалдығып, отбасы үшін заңсыз зат өндіруді бастайды.","https://www.youtube.com/embed/HhesaQXLuRY"],
+      [32,"Игра престолов","Game of Thrones","series",4.8,2011,"США","8 сезон","Фэнтези, Драма, Приключения","Дэвид Бениофф","Эмилия Кларк, Кит Харингтон, Питер Динклэйдж","Game of Thrones","Вестерос құрлығындағы Темір тақ үшін ақсүйек әулеттердің аяусыз күресі.","https://www.youtube.com/embed/gcTk8Sxs_R8"],
+      [33,"Очень странные дела","Stranger Things","series",4.9,2016,"США","5 сезон","Ужасы, Фантастика, Мистика","Братья Даффер","Милли Бобби Браун, Финн Вулфхард","Stranger Things","80-жылдардағы Хоукинс қаласында баланың жоғалуы құпия эксперименттер мен параллель әлемді ашады.","https://www.youtube.com/embed/b9EkMc79ZSU"],
+      [34,"Острые козырьки","Peaky Blinders","series",4.8,2013,"Великобритания","6 сезон","Драма, Криминал","Стивен Найт","Киллиан Мёрфи, Том Харди, Хелен Маккрори","Peaky Blinders (TV series)","Бирмингемдегі Шелби отбасының қылмыстық империясы мен Томми Шелбидің билікке өрлеуі.",""],
+      [35,"Шерлок","Sherlock","series",4.8,2010,"Великобритания","4 сезон","Криминал, Драма, Триллер","Марк Гэтисс","Бенедикт Камбербэтч, Мартин Фриман","Sherlock (TV series)","Заманауи Лондондағы данышпан детектив Шерлок Холмс пен доктор Ватсонның тергеулері.",""],
+      [36,"Одни из нас","The Last of Us","series",4.8,2023,"США","2 сезон","Драма, Фантастика, Ужасы","Крейг Мазин","Педро Паскаль, Белла Рэмзи","The Last of Us (TV series)","Зомби індетінен кейінгі әлемде контрабандист Джоэл жас қыз Эллиді қауіпті сапарда алып жүреді.",""],
+      [37,"Чернобыль","Chernobyl","series",4.9,2019,"США","1 сезон","Драма, Триллер","Крейг Мазин","Джаред Харрис, Стеллан Скарсгард, Эмили Уотсон","Chernobyl (miniseries)","1986 жылғы Чернобыль апаты мен оны жоюға қатысқандардың ерлігі туралы шынайы оқиға.",""],
+      [38,"Игра в кальмара","Squid Game","series",4.6,2021,"Корея","3 сезон","Триллер, Драма, Боевик","Хван Дон-хёк","Ли Чон-джэ, Пак Хэ-су","Squid Game","Қарызға батқан жүздеген адам үлкен ақша үшін өлімші балалар ойындарына қатысады.",""],
+      [39,"Бумажный дом","Money Heist","series",4.7,2017,"Испания","5 сезон","Криминал, Триллер, Боевик","Алекс Пина","Урсула Корберо, Альваро Морте","Money Heist","Профессор бастаған топ Испания монетный сарайына шабуыл жасап, миллиардтап ақша басады.",""],
+      [40,"Лучше звоните Солу","Better Call Saul","series",4.9,2015,"США","6 сезон","Драма, Криминал","Винс Гиллиган","Боб Оденкёрк, Рэй Сихорн","Better Call Saul","Қарапайым адвокат Джимми МакГилл біртіндеп Сол Гудман болып өзгереді.",""],
+      [41,"Тьма","Dark","series",4.8,2017,"Германия","3 сезон","Фантастика, Мистика, Триллер","Бо Одар","Луис Хофманн, Карина Войтковяк","Dark (TV series)","Кішкентай неміс қаласындағы балалардың жоғалуы төрт отбасының уақыттағы құпиясын ашады.",""],
+      [42,"Ведьмак","The Witcher","series",4.5,2019,"США","4 сезон","Фэнтези, Приключения, Боевик","Лорен Шмидт Хиссрих","Генри Кавилл, Аня Чалотра","The Witcher (TV series)","Монстр аулаушы Геральт тағдыры жұмбақ Цири мен Йеннефэрмен байланысады.",""],
+      [43,"Друзья","Friends","series",4.8,1994,"США","10 сезон","Комедия","Дэвид Крейн","Дженнифер Энистон, Мэттью Перри, Дэвид Швиммер","Friends","Нью-Йорктегі алты досты қуаныш пен ренішті бірге бөлісетін күлкілі өмірі.",""],
+      [44,"Пацаны","The Boys","series",4.7,2019,"США","5 сезон","Боевик, Фантастика, Комедия","Эрик Крипке","Карл Урбан, Энтони Старр","The Boys (TV series)","Тобыр қарапайым адамдар өздерін құдай санайтын теріс супергерой корпорациясына қарсы шығады.",""],
+      [45,"Уэнсдей","Wednesday","series",4.4,2022,"США","2 сезон","Комедия, Мистика, Фэнтези","Альфред Гоф","Дженна Ортега, Кэтрин Зета-Джонс","Wednesday (TV series)","Уэнсдей Аддамс Невермор академиясында оқып, қаладағы кісі өлтіру құпиясын ашады.",""],
+      [46,"Викинги","Vikings","series",4.7,2013,"Ирландия","6 сезон","Драма, Боевик, Приключения","Майкл Хёрст","Трэвис Фиммел, Кэтрин Уинник","Vikings (TV series)","Рагнар Лодброктың фермерден викингтердің патшасына дейінгі жолы.",""],
+      [47,"Побег","Prison Break","series",4.6,2005,"США","5 сезон","Боевик, Криминал, Драма","Пол Шеринг","Уэнтуорт Миллер, Доминик Пёрселл","Prison Break","Инженер ағасын өлім жазасынан құтқару үшін түрмеге әдейі түседі.",""],
+      [48,"Нарко","Narcos","series",4.7,2015,"США","3 сезон","Криминал, Драма, Боевик","Крис Бранкато","Вагнер Моура, Педро Паскаль","Narcos","Колумбиялық наркобарон Пабло Эскобардың өрлеуі мен оны ұстауға тырысқан агенттер.",""],
+
+      /* ---------- АНИМЕ ---------- */
+      [49,"Атака титанов","Attack on Titan","anime",5.0,2013,"Япония","4 сезон","Аниме, Экшен, Фэнтези, Драма","Тэцуро Араки","Юки Кадзи, Юи Исикава","Attack on Titan","Адамзат алып титандардан зәулім қабырғалар артында қорғанады, Эрен азаттық үшін күреседі.","https://www.youtube.com/embed/MGRm4IzK1SQ"],
+      [50,"Наруто: Ураганные хроники","Naruto Shippuden","anime",4.9,2007,"Япония","500 серий","Аниме, Приключения, Экшен","Хаято Датэ","Дзюнко Такэути, Нориаки Сугияма","Naruto: Shippuden","Жас ниндзя Наруто Хокаге болуды және әлемге бейбітшілік орнатуды армандайды.","https://www.youtube.com/embed/1dmVICA4fQU"],
+      [51,"Клинок, рассекающий демонов","Demon Slayer: Kimetsu no Yaiba","anime",4.9,2019,"Япония","4 сезон","Аниме, Фэнтези, Экшен","Харуо Сотодзаки","Нацуки Ханаэ, Акари Кито","Demon Slayer: Kimetsu no Yaiba","Тандзиро демонға айналған қарындасын құтқару және отбасының кегін алу үшін жорыққа шығады.","https://www.youtube.com/embed/VQGCKyuzIM4"],
+      [52,"Магическая битва","Jujutsu Kaisen","anime",4.8,2020,"Япония","2 сезон","Аниме, Мистика, Экшен","Сонхо Пак","Дзюнъя Эноки, Юма Утида","Jujutsu Kaisen","Оқушы Юдзи қарғыс талисманын жұтып, сиқыршылар мен қарғыстар шайқасына араласады.","https://www.youtube.com/embed/pkNEI8lA4o4"],
+      [53,"Тетрадь смерти","Death Note","anime",4.9,2006,"Япония","37 серий","Аниме, Триллер, Мистика","Тэцуро Араки","Мамору Мията, Кэндзи Накагава","Death Note","Оқушы Лайт есімін жазғанның бәрін өлтіретін жұмбақ дәптерді тауып, «құдай» болуға тырысады.",""],
+      [54,"Ван-Пис","One Piece","anime",4.8,1999,"Япония","1000+ серий","Аниме, Приключения, Экшен","Кониси Хироаки","Мается Танака, Кадзуя Накаи","One Piece","Монки Д. Луффи қарақшылар командасымен «Ван-Пис» атты ұлы қазынаны іздейді.",""],
+      [55,"Стальной алхимик: Братство","Fullmetal Alchemist: Brotherhood","anime",5.0,2009,"Япония","64 серии","Аниме, Фэнтези, Приключения, Драма","Ясухиро Ирие","Роми Паку, Рёта Оскака","Fullmetal Alchemist: Brotherhood","Алхимик ағайынды Элрик жоғалтқанын қайтару үшін Философ тасын іздейді.",""],
+      [56,"Моя геройская академия","My Hero Academia","anime",4.6,2016,"Япония","7 сезон","Аниме, Экшен, Приключения","Кэндзи Нагасаки","Дайки Ямасита, Нобухико Окамото","My Hero Academia","Күшсіз бала Изуку Мидория ең ұлы геройдан күш алып, геройлар академиясына түседі.",""],
+      [57,"Унесённые призраками","Spirited Away","anime",4.9,2001,"Япония","125 мин","Аниме, Фэнтези, Анимация, Приключения","Хаяо Миядзаки","Руми Хиираги, Мию Ирино","Spirited Away","Тихиро рухтар әлеміндегі моншаға түсіп, ата-анасын құтқару үшін жұмыс істейді.",""],
+      [58,"Твоё имя","Your Name","anime",4.9,2016,"Япония","106 мин","Аниме, Мелодрама, Фэнтези, Анимация","Макото Синкай","Рёта Нарита, Мон Камиси","Your Name","Екі бейтаныс жасөспірім түсінде денелерімен алмасып, бір-біріне ғашық болады.",""],
+      [59,"Токийский гуль","Tokyo Ghoul","anime",4.6,2014,"Япония","4 сезон","Аниме, Ужасы, Экшен","Сюхэй Морита","Нодзому Саката, Наталья Ли","Tokyo Ghoul","Студент Кэн Канэки гульге айналып, екі әлемнің арасында өмір сүруге мәжбүр болады.",""],
+      [60,"Ковбой Бибоп","Cowboy Bebop","anime",4.9,1998,"Япония","26 серий","Аниме, Фантастика, Боевик","Синъитиро Ватанабэ","Кодзо Сироя, Мами Кояма","Cowboy Bebop","Ғарыштағы сыйақы аңшыларының тобы жұмбақ жобалар мен өткенімен күреседі.",""],
+      [61,"Ванпанчмен","One-Punch Man","anime",4.8,2015,"Япония","3 сезон","Аниме, Комедия, Боевик","Синго Нацумэ","Макото Фурукава, Юки Кадзи","One-Punch Man","Бір соққымен кез келген жауды жеңетін Сайтама өз күшіне жалығады.",""],
+      [62,"Человек-бензопила","Chainsaw Man","anime",4.6,2022,"Япония","12 серий","Аниме, Боевик, Ужасы","Рю Накаяма","Кикунодзё Кобаяси, Тика Сакамото","Chainsaw Man","Қарызға батқан Дэнджи бензопила ібілісі Почитамен бірігіп, демон аулаушы болады.",""],
+      [63,"Мастера меча онлайн","Sword Art Online","anime",4.3,2012,"Япония","4 сезон","Аниме, Фантастика, Приключения","Томохико Ито","Йоситсугу Мацуока, Ая Хирано","Sword Art Online","Виртуалды ойынға түсіп қалған ойыншылар ойыннан тек жеңіспен шыға алады.",""],
+      [64,"Драконий жемчуг Зет","Dragon Ball Z","anime",4.7,1989,"Япония","291 серия","Аниме, Боевик, Приключения","Дайсукэ Нисио","Масако Нодзава, Сёзо Иидзука","Dragon Ball Z","Сон Гоку мен достары Жерді өзге планета жауынгерлерінен қорғайды.",""]
+    ];
+
+    const moviesData = rawData.map(r => ({
+      id: r[0], title: r[1], originalTitle: r[2], category: r[3], rating: r[4], year: r[5],
+      country: r[6], duration: r[7], genre: r[8], director: r[9], actors: r[10],
+      wiki: r[11], desc: r[12], trailer: r[13]
+    }));
+
+    /* ======================== СОСТОЯНИЕ ======================== */
+    let currentTab = 'all';
+    let currentGenre = 'all';
+    let selectedDate = 0;
+    let selectedTime = "18:30";
+    let selectedSeats = [];
+    const ticketPrice = 2500;
+
+    const bookingDates = ["31 октября","1 ноября","2 ноября","3 ноября","4 ноября","5 ноября","6 ноября","7 ноября","8 ноября","9 ноября"];
+
+    const tabTitles = {
+      all: ['fa-house', 'Все релизы'],
+      movie: ['fa-film', 'Каталог фильмов'],
+      series: ['fa-tv', 'Каталог сериалов'],
+      anime: ['fa-dragon', 'Каталог аниме'],
+      top: ['fa-trophy', 'Топ по рейтингу']
+    };
+
+    /* ======================== СЛАЙДЕР ======================== */
+    function initUpcomingSlider() {
+      const slider = document.getElementById('upcomingSlider');
+      const items = [...upcomingMovies, ...upcomingMovies];
+      slider.innerHTML = items.map(m => `
+        <div class="flex-shrink-0 w-36 sm:w-44 rounded-2xl overflow-hidden bg-gray-900 border border-gray-800 relative group cursor-pointer shadow-lg hover:scale-105 transition-all duration-300">
+          ${imgTag(m, 'w-full h-52 sm:h-64 object-cover')}
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
+          <div class="absolute bottom-3 left-3 right-3 whitespace-normal">
+            <span class="text-[10px] font-bold bg-brand-red text-white px-2 py-0.5 rounded">${m.genre}</span>
+            <h4 class="text-xs sm:text-sm font-bold text-white mt-1 leading-tight">${m.title}</h4>
+            <p class="text-[11px] text-gray-400 font-medium">${m.year}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ======================== КАТАЛОГ ======================== */
+    function watchUrl(item) {
+      return 'https://www.justwatch.com/kz/search?q=' + encodeURIComponent(item.originalTitle);
+    }
+
+    function renderMovies(data) {
+      const grid = document.getElementById('movieGrid');
+      const noResults = document.getElementById('noResults');
+
+      if (!data || data.length === 0) {
+        grid.innerHTML = '';
+        noResults.classList.remove('hidden');
+        return;
+      }
+      noResults.classList.add('hidden');
+
+      grid.innerHTML = data.map(m => `
+        <div class="bg-brand-cardDark rounded-2xl overflow-hidden border border-gray-800 hover:border-brand-gold/60 transition-all duration-300 hover:-translate-y-1.5 shadow-xl flex flex-col group">
+          <div class="relative overflow-hidden aspect-[2/3] bg-gray-900">
+            ${imgTag(m, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
+            <div class="absolute top-2 right-2 bg-black/80 backdrop-blur-md text-brand-gold px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 border border-brand-gold/40">
+              <i class="fa-solid fa-star text-[10px]"></i> ${m.rating.toFixed(1)}
+            </div>
+            <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-3">
+              <button onclick="openDetail(${m.id})" class="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-lg">
+                <i class="fa-solid fa-circle-info"></i> Подробнее
+              </button>
+              <a href="${watchUrl(m)}" target="_blank" rel="noopener" class="w-full bg-brand-gold hover:bg-yellow-500 text-black font-extrabold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-lg">
+                <i class="fa-solid fa-play"></i> Смотреть онлайн
+              </a>
+              <button onclick="openTrailer(${m.id})" class="w-full bg-gray-800/90 hover:bg-gray-700 text-white font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-gray-600">
+                <i class="fa-solid fa-film"></i> Трейлер
+              </button>
+            </div>
+          </div>
+          <div class="p-4 flex-grow flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-extrabold text-brand-gold uppercase tracking-wide mb-1">${m.genre.split(',').slice(0, 2).join(' • ')}</div>
+              <h3 class="font-bold text-sm text-white truncate" title="${m.title}">${m.title}</h3>
+              <p class="text-xs text-gray-400 mt-1 font-medium">${m.year} • ${m.country}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function tabItems() {
+      if (currentTab === 'all' || currentTab === 'top') return moviesData;
+      return moviesData.filter(m => m.category === currentTab);
+    }
+
+    function renderGenreChips() {
+      const set = new Set();
+      tabItems().forEach(m => m.genre.split(',').map(g => g.trim()).forEach(g => { if (g !== 'Аниме') set.add(g); }));
+      const genres = ['all', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'))];
+      document.getElementById('genreChips').innerHTML = genres.map(g => `
+        <button onclick="setGenre('${g}')" class="chip ${g === currentGenre ? 'active' : ''} flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold">
+          ${g === 'all' ? '<i class="fa-solid fa-layer-group mr-1"></i>Все жанры' : g}
+        </button>`).join('');
+    }
+
+    function setGenre(g) {
+      currentGenre = g;
+      renderGenreChips();
+      applyFilterAndSearch(true);
+    }
+
+    function applyFilterAndSearch(animate) {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      let filtered = tabItems().slice();
+
+      if (currentGenre !== 'all') {
+        filtered = filtered.filter(m => m.genre.split(',').map(g => g.trim()).includes(currentGenre));
+      }
+
+      if (currentTab === 'top') {
+        filtered = filtered.filter(m => m.rating >= 4.8);
+      }
+
+      if (query) {
+        filtered = filtered.filter(m =>
+          m.title.toLowerCase().includes(query) ||
+          m.originalTitle.toLowerCase().includes(query) ||
+          m.genre.toLowerCase().includes(query) ||
+          m.actors.toLowerCase().includes(query) ||
+          m.director.toLowerCase().includes(query)
+        );
+      }
+
+      const sort = document.getElementById('sortSelect').value;
+      if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating || b.year - a.year);
+      if (sort === 'year') filtered.sort((a, b) => b.year - a.year);
+      if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+
+      renderMovies(filtered);
+
+      if (animate) restartAnim(document.getElementById('movieGrid'));
+    }
+
+    function applySort() { applyFilterAndSearch(true); }
+
+    function handleSearch() {
+      if (currentTab === 'tickets') { switchTab('all'); }
+      applyFilterAndSearch();
+    }
+
+    function restartAnim(el) {
+      el.classList.remove('tab-anim');
+      void el.offsetWidth;
+      el.classList.add('tab-anim');
+    }
+
+    /* ======================== НАВИГАЦИЯ ======================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      currentGenre = 'all';
+
+      // подсветка активной вкладки (десктоп + мобильная)
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      const activeMobile = document.querySelector(`#mobileNav [data-tab="${tab}"]`);
+      if (activeMobile) activeMobile.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+
+      const marquee = document.getElementById('marqueeSection');
+      const catalog = document.getElementById('catalogSection');
+      const tickets = document.getElementById('ticketsSection');
+
+      if (tab === 'tickets') {
+        marquee.classList.add('hidden');
+        catalog.classList.add('hidden');
+        tickets.classList.remove('hidden');
+        restartAnim(tickets);
+        setupTicketsPage();
+      } else {
+        marquee.classList.toggle('hidden', tab !== 'all');
+        catalog.classList.remove('hidden');
+        tickets.classList.add('hidden');
+
+        const [icon, title] = tabTitles[tab];
+        document.getElementById('categoryTitle').innerHTML =
+          `<span class="w-2.5 h-7 bg-brand-gold rounded-full"></span><i class="fa-solid ${icon} text-brand-gold text-lg"></i> ${title}`;
+
+        renderGenreChips();
+        applyFilterAndSearch(true);
+        restartAnim(catalog);
+        if (tab === 'all') restartAnim(marquee);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ======================== БИЛЕТЫ ======================== */
+    function setupTicketsPage() {
+      const select = document.getElementById('ticketMovieSelect');
+      if (!select.options.length) {
+        const movies = moviesData.filter(m => m.category === 'movie');
+        select.innerHTML = movies.map(m => `<option value="${m.title}">${m.title}</option>`).join('');
+      }
+
+      const dateSelector = document.getElementById('dateSelector');
+      dateSelector.innerHTML = bookingDates.map((d, i) => `
+        <button onclick="selectBookingDate(${i})" class="flex-shrink-0 px-4 py-2.5 rounded-xl border ${i === selectedDate ? 'border-brand-gold bg-brand-gold/20 text-brand-gold font-extrabold' : 'border-gray-700 bg-gray-800 text-gray-300'} text-xs transition">${d}</button>
+      `).join('');
+
+      const times = ["12:00", "15:30", "18:30", "21:15", "23:45"];
+      document.getElementById('timeSelector').innerHTML = times.map(t => `
+        <button onclick="selectBookingTime('${t}')" class="px-3.5 py-2.5 rounded-xl border ${t === selectedTime ? 'border-brand-red bg-brand-red/20 text-brand-red font-extrabold' : 'border-gray-700 bg-gray-800 text-gray-300'} text-xs transition">${t}</button>
+      `).join('');
+
+      renderSeatMap();
+      updateBookingSummary();
+    }
+
+    function selectBookingDate(i) { selectedDate = i; selectedSeats = []; setupTicketsPage(); }
+    function selectBookingTime(t) { selectedTime = t; selectedSeats = []; setupTicketsPage(); }
+
+    function renderSeatMap() {
+      const map = document.getElementById('seatMap');
+      const occupiedSeats = [3, 7, 12, 14, 19, 25, 28];
+      let html = '';
+      for (let i = 1; i <= 32; i++) {
+        const isOccupied = occupiedSeats.includes(i);
+        const isSelected = selectedSeats.includes(i);
+        let cls = 'seat available';
+        if (isOccupied) cls = 'seat occupied';
+        if (isSelected) cls = 'seat selected';
+        html += `<div ${isOccupied ? '' : `onclick="toggleSeat(${i})"`} class="${cls}">${i}</div>`;
+      }
+      map.innerHTML = html;
+    }
+
+    function toggleSeat(n) {
+      selectedSeats = selectedSeats.includes(n) ? selectedSeats.filter(s => s !== n) : [...selectedSeats, n].sort((a, b) => a - b);
+      renderSeatMap();
+      updateBookingSummary();
+    }
+
+    function updateBookingSummary() {
+      const sel = document.getElementById('ticketMovieSelect');
+      document.getElementById('summaryMovie').innerText = sel && sel.value ? sel.value : '-';
+      document.getElementById('summaryDate').innerText = bookingDates[selectedDate];
+      document.getElementById('summaryTime').innerText = selectedTime;
+      document.getElementById('summarySeats').innerText = selectedSeats.length ? selectedSeats.join(', ') : 'Не выбрано';
+      const total = selectedSeats.length * ticketPrice;
+      document.getElementById('summaryTotal').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('payAmountBtn').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('checkoutBtn').disabled = selectedSeats.length === 0;
+    }
+
+    function updateBookingData() { selectedSeats = []; renderSeatMap(); updateBookingSummary(); }
+
+    function proceedToCheckout() {
+      document.getElementById('paymentFormContainer').classList.remove('hidden');
+      document.getElementById('paymentSuccessContainer').classList.add('hidden');
+      openModal('paymentModal');
+    }
+
+    function handlePayment(e) {
+      e.preventDefault();
+      const movie = document.getElementById('ticketMovieSelect').value;
+      document.getElementById('ticketSuccessDetails').innerText =
+        `${movie} • ${bookingDates[selectedDate]}, ${selectedTime} • Места: ${selectedSeats.join(', ')}`;
+      document.getElementById('ticketCode').innerText = 'KG-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      document.getElementById('paymentFormContainer').classList.add('hidden');
+      document.getElementById('paymentSuccessContainer').classList.remove('hidden');
+      selectedSeats = [];
+      updateBookingSummary();
+    }
+
+    /* ======================== МОДАЛКИ ======================== */
+    function openDetail(id) {
+      const item = moviesData.find(m => m.id === id);
+      if (!item) return;
+      const canBook = item.category === 'movie';
+      document.getElementById('detailContent').innerHTML = `
+        <div class="md:w-1/3 relative bg-gray-950">
+          ${imgTag(item, 'w-full h-full object-cover max-h-[480px]')}
+        </div>
+        <div class="md:w-2/3 p-6 sm:p-8 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center flex-wrap gap-2 mb-2">
+              <span class="text-xs font-bold text-brand-gold bg-brand-gold/10 px-2.5 py-1 rounded-md border border-brand-gold/20">${item.genre}</span>
+              <span class="text-xs text-brand-gold font-bold"><i class="fa-solid fa-star"></i> ${item.rating.toFixed(1)}</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">${item.title}</h2>
+            <p class="text-xs text-gray-400 mb-4 font-semibold">${item.originalTitle} (${item.year})</p>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-4">${item.desc}</p>
+            <div class="text-xs text-gray-400 space-y-1.5 font-medium">
+              <p><span class="text-gray-500 font-bold">Страна:</span> ${item.country}</p>
+              <p><span class="text-gray-500 font-bold">Длительность:</span> ${item.duration}</p>
+              <p><span class="text-gray-500 font-bold">Режиссёр:</span> ${item.director}</p>
+              <p><span class="text-gray-500 font-bold">В ролях:</span> ${item.actors}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-4 border-t border-gray-800">
+            <a href="${watchUrl(item)}" target="_blank" rel="noopener" class="flex-1 text-center bg-brand-red hover:bg-red-700 text-white font-extrabold py-3.5 rounded-xl text-xs sm:text-sm transition shadow-lg shadow-brand-red/30"><i class="fa-solid fa-play"></i> Смотреть онлайн</a>
+            ${canBook ? `<button onclick="closeModal('detailModal'); switchTab('tickets'); preselectMovie('${item.title.replace(/'/g, "\\'")}')" class="flex-1 bg-brand-gold hover:bg-yellow-500 text-black font-extrabold py-3.5 rounded-xl text-xs sm:text-sm transition shadow-lg shadow-brand-gold/20"><i class="fa-solid fa-ticket"></i> Забронировать билет</button>` : ''}
+            <button onclick="openTrailer(${item.id})" class="${canBook ? 'px-5' : 'flex-1'} bg-gray-800 hover:bg-gray-700 text-white font-semibold py-3.5 rounded-xl text-xs sm:text-sm transition border border-gray-700">
+              <i class="fa-solid fa-film"></i> Трейлер
+            </button>
+          </div>
+        </div>
+      `;
+      openModal('detailModal');
+    }
+
+    function preselectMovie(title) {
+      const sel = document.getElementById('ticketMovieSelect');
+      sel.value = title;
+      selectedSeats = [];
+      renderSeatMap();
+      updateBookingSummary();
+    }
+
+    function openTrailer(id) {
+      const item = moviesData.find(m => m.id === id);
+      if (!item) return;
+      if (!item.trailer) {
+        // для тайтлов без встроенного видео — открываем поиск трейлера на YouTube
+        window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(item.originalTitle + ' official trailer'), '_blank');
+        return;
+      }
+      document.getElementById('trailerIframeContainer').innerHTML =
+        `<iframe src="${item.trailer}?autoplay=1" class="w-full h-full border-0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      openModal('trailerModal');
+    }
+    function closeTrailer() {
+      document.getElementById('trailerIframeContainer').innerHTML = '';
+      closeModal('trailerModal');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLoginBtn').className = isLogin
+        ? "flex-1 pb-3 text-center font-extrabold text-brand-red border-b-2 border-brand-red"
+        : "flex-1 pb-3 text-center font-extrabold text-gray-400 hover:text-white";
+      document.getElementById('tabRegisterBtn').className = !isLogin
+        ? "flex-1 pb-3 text-center font-extrabold text-brand-red border-b-2 border-brand-red"
+        : "flex-1 pb-3 text-center font-extrabold text-gray-400 hover:text-white";
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      document.getElementById('authBtn').innerHTML = `<i class="fa-solid fa-user-check"></i><span class="hidden sm:inline">Профиль</span>`;
+      closeModal('authModal');
+    }
+
+    function setTheme(mode) {
+      const light = mode === 'light';
+      document.documentElement.classList.toggle('dark', !light);
+      document.body.classList.toggle('bg-brand-lightBg', light);
+      document.body.classList.toggle('text-gray-900', light);
+      document.body.classList.toggle('bg-brand-darkBg', !light);
+      document.body.classList.toggle('text-gray-100', !light);
+      document.getElementById('themeLightBtn').className = light
+        ? "flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-brand-red bg-gray-200 font-bold text-sm text-gray-900"
+        : "flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-gray-700 bg-gray-800 font-bold text-sm text-gray-300";
+      document.getElementById('themeDarkBtn').className = !light
+        ? "flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-brand-red bg-gray-900 font-bold text-sm text-white"
+        : "flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-gray-700 bg-gray-900 font-bold text-sm text-gray-400";
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        ['detailModal', 'paymentModal', 'authModal', 'settingsModal', 'adminModal'].forEach(closeModal);
+        closeTrailer();
+      }
+    });
+
+    /* ======================== АДМИН ======================== */
+    // Бұл тек қарапайым қорғаныс: сайт статикалық, нағыз қауіпсіздік үшін сервер керек.
+    const ADMIN_HASH = 'd7e9713109eb59afb6106c6532a1af1554e4a61f7d296960b69066d1d9b43e26';
+    let isAdmin = false;
+    let adminData = { added: [], deleted: [] };
+
+    function loadAdminData() {
+      try {
+        const d = JSON.parse(localStorage.getItem('kg_admin'));
+        if (d && Array.isArray(d.added) && Array.isArray(d.deleted)) adminData = d;
+      } catch (e) {}
+      for (let i = moviesData.length - 1; i >= 0; i--) {
+        if (adminData.deleted.includes(moviesData[i].id)) moviesData.splice(i, 1);
+      }
+      moviesData.push(...adminData.added);
+    }
+
+    function saveAdminData() {
+      try { localStorage.setItem('kg_admin', JSON.stringify(adminData)); } catch (e) {}
+    }
+
+    function openAdmin() {
+      document.getElementById('adminLogin').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) renderAdminList();
+      openModal('adminModal');
+    }
+
+    async function adminSignIn(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPass');
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.value));
+      const hex = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+      isAdmin = hex === ADMIN_HASH;
+      document.getElementById('adminError').classList.toggle('hidden', isAdmin);
+      input.value = '';
+      if (isAdmin) openAdmin();
+    }
+
+    function adminSignOut() { isAdmin = false; closeModal('adminModal'); }
+
+    function renderAdminList() {
+      document.getElementById('adminList').innerHTML = moviesData.map(m => `
+        <div class="flex justify-between items-center gap-3 py-2 text-xs">
+          <span>${m.title} (${m.year})</span>
+          <button onclick="adminDelete(${m.id})" class="text-brand-red font-bold">Өшіру</button>
+        </div>`).join('');
+    }
+
+    function refreshCatalog() {
+      saveAdminData();
+      document.getElementById('ticketMovieSelect').innerHTML = '';
+      renderAdminList();
+      switchTab(currentTab);
+    }
+
+    function adminAdd(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const val = id => document.getElementById(id).value.replace(/[<>"'`\\]/g, '').trim();
+      const title = val('aTitle');
+      if (!title) return;
+      const item = {
+        id: Date.now(), title, originalTitle: title, category: val('aCategory'),
+        rating: Number(val('aRating')), year: Number(val('aYear')), country: '—', duration: '—',
+        genre: val('aGenre'), director: '—', actors: '—', wiki: title, desc: val('aDesc'), trailer: ''
+      };
+      moviesData.push(item);
+      adminData.added.push(item);
+      e.target.reset();
+      refreshCatalog();
+    }
+
+    function adminDelete(id) {
+      if (!isAdmin || !confirm('Өшіру керек пе?')) return;
+      moviesData.splice(moviesData.findIndex(m => m.id === id), 1);
+      if (adminData.added.some(m => m.id === id)) adminData.added = adminData.added.filter(m => m.id !== id);
+      else adminData.deleted.push(id);
+      refreshCatalog();
+    }
+
+    /* ======================== СТАРТ ======================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.classList.add('dark');
+      document.body.classList.add('bg-brand-darkBg','text-gray-100','min-h-screen','flex','flex-col');
+      loadAdminData();
+      initUpcomingSlider();
+      switchTab('all');      // по умолчанию открывается «Главная»
+      loadAllPosters();      // подгрузка настоящих постеров
+    });
+  </script>
+</body>
+</html>
